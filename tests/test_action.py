@@ -14,9 +14,14 @@ def test_action_contract():
 
     assert "summary-path:" in text
     assert "sarif-path:" in text
-    assert "uvx mcp-contract check" in text
+    assert text.count("uvx mcp-contract check") == 1
     assert "--save-dir .mcp-contract/diffs" in text
     assert "--format markdown" in text
+    assert "--sarif-output .mcp-contract/results.sarif" in text
+    assert "steps.markdown" not in text
+    assert "steps.sarif.outputs.exit_code" not in text
+    gate_line = next(line for line in lines if "steps.check.outputs.exit_code" in line)
+    assert "if: always()" in gate_line
     assert "$GITHUB_STEP_SUMMARY" in text
 
     comment_line = next(i for i, line in enumerate(lines) if "uses: actions/github-script" in line)

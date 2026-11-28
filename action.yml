@@ -2,7 +2,8 @@ name: MCP Contract check
 description: Gate CI on breaking MCP tool-contract changes and report them in a PR.
 author: edonado2
 
-# Consumers need `permissions: pull-requests: write` for the PR comment.
+# Consumers need `permissions: pull-requests: write` for the PR comment;
+# fork PRs usually lack that permission, so the comment step fails there.
 # No token is needed to run the CLI locally. Baselines are never accepted
 # automatically: regenerate one explicitly with
 #   uvx mcp-contract snapshot --out .mcp-contract/baseline.json -- <command>
@@ -50,8 +51,8 @@ runs:
         echo "summary-path=.mcp-contract/summary.md" >> "$GITHUB_OUTPUT"
         echo "sarif-path=.mcp-contract/results.sarif" >> "$GITHUB_OUTPUT"
 
-    - name: Check contract (Markdown)
-      id: markdown
+    - name: Check contract
+      id: check
       shell: bash
       continue-on-error: true
       env:
@@ -65,27 +66,7 @@ runs:
           --save-dir .mcp-contract/diffs \
           --format markdown \
           --output .mcp-contract/summary.md \
-          ${{ inputs.warn-only == 'true' && '--warn-only' || '' }} \
-          -- "${command[@]}"
-        code=$?
-        echo "exit_code=$code" >> "$GITHUB_OUTPUT"
-        exit "$code"
-
-    - name: Check contract (SARIF)
-      id: sarif
-      shell: bash
-      continue-on-error: true
-      env:
-        BASELINE: ${{ inputs.baseline }}
-        COMMAND: ${{ inputs.command }}
-      run: |
-        read -r -a command <<< "$COMMAND"
-        set +e
-        uvx mcp-contract check \
-          --baseline "$BASELINE" \
-          --save-dir .mcp-contract/diffs \
-          --format sarif \
-          --output .mcp-contract/results.sarif \
+          --sarif-output .mcp-contract/results.sarif \
           ${{ inputs.warn-only == 'true' && '--warn-only' || '' }} \
           -- "${command[@]}"
         code=$?
@@ -141,6 +122,6 @@ runs:
           }
 
     - name: Fail on check failure or breaking changes
-      if: always() && (steps.markdown.outputs.exit_code != '0' || steps.sarif.outputs.exit_code != '0')
+      if: always() && steps.check.outputs.exit_code != '0'
       shell: bash
       run: exit 1
