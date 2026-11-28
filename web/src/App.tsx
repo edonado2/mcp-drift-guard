@@ -20,6 +20,30 @@ type DiffArtifact = {
 
 type Status = 'loading' | 'ready' | 'error'
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function isChange(value: unknown): value is Change {
+  return (
+    isRecord(value) &&
+    typeof value.kind === 'string' &&
+    typeof value.severity === 'string' &&
+    typeof value.tool === 'string' &&
+    typeof value.path === 'string' &&
+    typeof value.detail === 'string'
+  )
+}
+
+function isDiffArtifact(value: unknown): value is DiffArtifact {
+  return (
+    isRecord(value) &&
+    typeof value.run_id === 'string' &&
+    Array.isArray(value.changes) &&
+    value.changes.every(isChange)
+  )
+}
+
 export default function App() {
   const [runs, setRuns] = useState<DiffArtifact[]>([])
   const [status, setStatus] = useState<Status>('loading')
@@ -33,10 +57,10 @@ export default function App() {
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`)
         }
-        return response.json() as Promise<{ items: DiffArtifact[] }>
+        return response.json() as Promise<{ items: unknown }>
       })
       .then((data) => {
-        if (!Array.isArray(data.items)) {
+        if (!Array.isArray(data.items) || !data.items.every(isDiffArtifact)) {
           throw new Error('Invalid diff response')
         }
         setRuns(data.items)
@@ -97,6 +121,7 @@ export default function App() {
                       type="button"
                       aria-expanded={isExpanded}
                       aria-controls={detailsId}
+                      aria-label={`${isExpanded ? 'Hide' : 'Show'} changes for ${run.run_id}`}
                       onClick={() =>
                         setExpanded(isExpanded ? null : run.run_id)
                       }
