@@ -118,7 +118,7 @@ I check the whole repository with:
 bash scripts/verify.sh
 ```
 
-That runs pytest, ruff, the web build, the bundled demo, and a check that `graphify-out/graph.json` exists. I regenerate the map with `graphify . --no-viz --code-only` followed by `graphify cluster-only . --no-viz`; `--code-only` keeps the AST extraction local. `graphify-out/` is a local architecture map for navigation and stays ignored by git.
+That runs pytest, ruff, the web build and the bundled demo. When graphify is installed, the script generates the map if it is missing and checks that `graphify-out/graph.json` exists; otherwise it skips that check so a fresh clone still verifies. I regenerate the map with `graphify . --no-viz --code-only` followed by `graphify cluster-only . --no-viz`; `--code-only` keeps the AST extraction local. `graphify-out/` is a local architecture map for navigation and stays ignored by git.
 
 ## License
 

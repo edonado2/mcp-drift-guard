@@ -15,7 +15,7 @@ author: edonado2
 #   - uses: github/codeql-action/upload-sarif@v3
 #     if: always()
 #     with:
-#       sarif_file: ${{ steps.paths.outputs.sarif-path }}
+#       sarif_file: .mcp-drift-guard/results.sarif
 
 inputs:
   baseline:
