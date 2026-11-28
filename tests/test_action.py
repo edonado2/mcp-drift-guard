@@ -35,5 +35,7 @@ def test_action_contract():
     assert "pull-requests: write" in text
 
     assert "codeql-action/upload-sarif" in text
+    assert "${{ steps.paths.outputs.sarif-path }}" in text
+    assert "steps.contract.outputs" not in text
     assert "optional" in text.lower()
     assert "does not upload" in text.lower()
