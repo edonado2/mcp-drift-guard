@@ -102,7 +102,6 @@ def _diff_schema(
     ]
     if constraints:
         _ambiguous(tool, path, f"unclassifiable constraints: {', '.join(constraints)}", changes)
-        return
 
     _diff_type(baseline.get("type", _MISSING), candidate.get("type", _MISSING), tool, path, changes)
     _diff_enum(baseline.get("enum", _MISSING), candidate.get("enum", _MISSING), tool, path, changes)

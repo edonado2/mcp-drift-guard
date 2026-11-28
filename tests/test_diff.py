@@ -261,3 +261,26 @@ def test_unclassifiable_constraints_are_ambiguous(constraint):
     assert len(changes) == 1
     assert (changes[0].kind, changes[0].severity) == ("ambiguous_schema", "ambiguous")
     assert changes[0].path == "properties.value"
+
+
+def test_constraint_ambiguity_does_not_hide_new_required_parameter():
+    properties = {"a": {"type": "string"}, "b": {"type": "string"}}
+    baseline = _contract(_tool({"type": "object", "properties": properties, "required": ["a"]}))
+    candidate = _contract(
+        _tool(
+            {
+                "type": "object",
+                "properties": properties,
+                "required": ["a", "b"],
+                "pattern": "^x",
+            }
+        )
+    )
+
+    result = diff_contracts(baseline, candidate)
+
+    assert {(c.kind, c.severity) for c in result.changes} == {
+        ("ambiguous_schema", "ambiguous"),
+        ("required_added", "breaking"),
+    }
+    assert result.exit_code == 1
