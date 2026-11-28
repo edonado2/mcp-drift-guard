@@ -9,7 +9,7 @@ import click
 
 from .artifact import read_artifacts, write_artifact
 from .demo import demo as demo_diff
-from .diff import BREAKING, DiffResult, diff_contracts
+from .diff import DiffResult, diff_contracts
 from .models import Contract
 from .snapshot import SnapshotError, snapshot_server
 
@@ -36,75 +36,25 @@ def _load_contract(path: Path, label: str) -> Contract:
         raise InvalidInput(f"invalid {label} at {path}: {exc}") from exc
 
 
-def _cell(value: object) -> str:
-    return str(value).replace("|", "\\|").replace("\n", " ")
-
-
-def _render(result: DiffResult, format_: str) -> str:
-    """Render a diff without touching disk or running a server."""
-    if format_ == "json":
-        return json.dumps(result.to_dict(), indent=2, sort_keys=True)
-    if format_ == "markdown":
-        lines = [
-            "# MCP contract diff",
-            "",
-            f"- Baseline: `{result.baseline_digest}`",
-            f"- Candidate: `{result.candidate_digest}`",
-            "",
-            "| Severity | Kind | Tool | Path | Detail |",
-            "| --- | --- | --- | --- | --- |",
-        ]
-        if not result.changes:
-            lines.append("| - | - | - | - | no changes |")
-        for change in result.changes:
-            row = (change.severity, change.kind, change.tool, change.path, change.detail)
-            lines.append("| " + " | ".join(_cell(value) for value in row) + " |")
-        return "\n".join(lines)
-    if format_ == "sarif":
-        kinds = sorted({change.kind for change in result.changes})
-        return json.dumps(
-            {
-                "version": "2.1.0",
-                "runs": [
-                    {
-                        "tool": {
-                            "driver": {
-                                "name": "mcp-contract",
-                                "rules": [
-                                    {
-                                        "id": kind,
-                                        "name": kind,
-                                        "shortDescription": {"text": kind},
-                                    }
-                                    for kind in kinds
-                                ],
-                            }
-                        },
-                        "results": [
-                            {
-                                "ruleId": change.kind,
-                                "level": "error" if change.severity == BREAKING else "warning",
-                                "message": {"text": change.detail},
-                            }
-                            for change in result.changes
-                        ],
-                    }
-                ],
-            },
-            indent=2,
-            sort_keys=True,
-        )
-    lines = [f"baseline  {result.baseline_digest}", f"candidate {result.candidate_digest}"]
-    for change in result.changes:
-        location = f" {change.path}" if change.path else ""
-        lines.append(f"{change.severity}: {change.kind} {change.tool}{location}: {change.detail}")
-    if not result.changes:
-        lines.append("no changes")
-    return "\n".join(lines)
-
-
 def _emit(result: DiffResult, format_: str, output: Path | None) -> None:
-    rendered = _render(result, format_)
+    """Write a diff summary to stdout or a file in the requested format."""
+    if format_ == "json":
+        rendered = json.dumps(result.to_dict(), indent=2, sort_keys=True)
+    elif format_ == "text":
+        lines = [f"baseline  {result.baseline_digest}", f"candidate {result.candidate_digest}"]
+        for change in result.changes:
+            location = f" {change.path}" if change.path else ""
+            lines.append(f"{change.severity}: {change.kind} {change.tool}{location}: {change.detail}")
+        if not result.changes:
+            lines.append("no changes")
+        rendered = "\n".join(lines)
+    else:
+        from mcp_contract.report import render_markdown, render_sarif
+
+        if format_ == "markdown":
+            rendered = render_markdown(result)
+        else:
+            rendered = json.dumps(render_sarif(result), indent=2, sort_keys=True)
     if output is None:
         click.echo(rendered)
         return
@@ -192,7 +142,9 @@ def snapshot(out: Path, command: tuple[str, ...]) -> None:
 @cli.command()
 def demo() -> None:
     """Diff the bundled example contracts; no server or key is needed."""
-    click.echo(_render(demo_diff(), "markdown"))
+    from mcp_contract.report import render_markdown
+
+    click.echo(render_markdown(demo_diff()))
 
 
 @cli.command()
@@ -206,7 +158,7 @@ def demo() -> None:
 @click.option("--out", type=click.Path(path_type=Path), required=True, help="HTML file to write.")
 def report(diffs: Path, out: Path) -> None:
     """Build a self-contained HTML report from stored artifacts."""
-    from mcp_contract.report import render_html  # Lazy: report lands in a later task.
+    from mcp_contract.report import render_html
 
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_html(read_artifacts(diffs)), encoding="utf-8")

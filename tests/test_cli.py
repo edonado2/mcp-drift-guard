@@ -5,8 +5,9 @@ import json
 from click.testing import CliRunner
 
 from mcp_contract import Contract, ToolRecord, build_digest
-from mcp_contract.artifact import read_artifacts
+from mcp_contract.artifact import read_artifacts, write_artifact
 from mcp_contract.cli import cli
+from mcp_contract.diff import Change, DiffResult
 from mcp_contract.models import SCHEMA_VERSION
 
 
@@ -172,3 +173,20 @@ def test_snapshot_writes_contract(tmp_path, monkeypatch):
     assert result.exit_code == 0, result.output
     assert calls == [("python", "server.py")]
     assert Contract.from_dict(json.loads(out.read_text())) == contract
+
+
+def test_report_command_writes_html(tmp_path):
+    result = DiffResult(
+        baseline_digest="a" * 64,
+        candidate_digest="b" * 64,
+        changes=(Change("tool_removed", "breaking", "old_tool", "", "tool removed"),),
+    )
+    write_artifact(result, ("python", "server.py"), tmp_path / "diffs")
+    out = tmp_path / "report.html"
+
+    outcome = CliRunner().invoke(cli, ["report", "--diffs", str(tmp_path / "diffs"), "--out", str(out)])
+
+    assert outcome.exit_code == 0, outcome.output
+    document = out.read_text()
+    assert "<style" in document
+    assert "tool removed" in document
