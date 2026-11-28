@@ -1,0 +1,164 @@
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1b2430;
+  background: #f5f7fa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+h1 {
+  margin: 0 0 24px;
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  word-break: break-all;
+}
+
+.runs {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run {
+  border: 1px solid #dce2ea;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.run-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px 20px;
+}
+
+.run-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.digests {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.digests div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.digests dt {
+  min-width: 72px;
+  color: #5a6779;
+}
+
+.digests dd {
+  margin: 0;
+  min-width: 0;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+}
+
+.exit-code,
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.exit-code--ok,
+.badge--additive {
+  background: #e4f5ea;
+  color: #17643a;
+}
+
+.exit-code--nonzero,
+.badge--breaking {
+  background: #fde8e6;
+  color: #a32520;
+}
+
+.badge--ambiguous {
+  background: #fff2d6;
+  color: #82550a;
+}
+
+button {
+  border: 1px solid #c8d1dd;
+  border-radius: 6px;
+  padding: 6px 12px;
+  background: #f8fafc;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #eef2f7;
+}
+
+button:focus-visible {
+  outline: 2px solid #2c6fd6;
+  outline-offset: 2px;
+}
+
+.changes {
+  overflow-x: auto;
+  border-top: 1px solid #dce2ea;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #edf0f4;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #f8fafc;
+  color: #5a6779;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
