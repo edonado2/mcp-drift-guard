@@ -34,9 +34,9 @@ class Contract:
         if data["schema_version"] != SCHEMA_VERSION:
             raise ValueError(f"unsupported schema_version: {data['schema_version']!r}")
         if not isinstance(data["server_command"], list):
-            raise ValueError("server_command must be a list")
+            raise TypeError("server_command must be a list")
         if not isinstance(data["tools"], list):
-            raise ValueError("tools must be a list")
+            raise TypeError("tools must be a list")
         tools = []
         for raw in data["tools"]:
             _require_fields(raw, _TOOL_FIELDS, "tool")
@@ -74,7 +74,7 @@ class Contract:
 
 def _require_fields(data: object, fields: tuple[str, ...], label: str) -> None:
     if not isinstance(data, dict):
-        raise ValueError(f"{label} must be a dict")
+        raise TypeError(f"{label} must be a dict")
     missing = [field for field in fields if field not in data]
     if missing:
         raise ValueError(f"{label} missing fields: {', '.join(missing)}")
