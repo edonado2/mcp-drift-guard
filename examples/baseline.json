@@ -1,0 +1,42 @@
+{
+  "digest": "2d151f9769ef098c09beec1613fe87b8600fd865975737c07f709367b84818fe",
+  "protocol_version": "2025-06-18",
+  "schema_version": 1,
+  "server_command": [
+    "python",
+    "-m",
+    "example_mcp_server"
+  ],
+  "tools": [
+    {
+      "description": "Echo a message",
+      "input_schema": {
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "name": "echo"
+    },
+    {
+      "description": "Search the index",
+      "input_schema": {
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "search"
+    }
+  ]
+}

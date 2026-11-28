@@ -12,6 +12,9 @@ dependencies = [
     "click",
 ]
 
+[project.scripts]
+mcp-contract = "mcp_contract.cli:cli"
+
 [project.optional-dependencies]
 dev = [
     "pytest",
@@ -22,7 +25,10 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["mcp_contract*"]
+include = ["mcp_contract*", "examples*"]
+
+[tool.setuptools.package-data]
+examples = ["*.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

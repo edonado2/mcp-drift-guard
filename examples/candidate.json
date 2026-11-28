@@ -1,0 +1,61 @@
+{
+  "digest": "fd12a47eca29e018805a2c2895f991de8f3cf4068d2dc8ec86ca8618bf74a1ca",
+  "protocol_version": "2025-06-18",
+  "schema_version": 1,
+  "server_command": [
+    "python",
+    "-m",
+    "example_mcp_server"
+  ],
+  "tools": [
+    {
+      "description": "Echo a message",
+      "input_schema": {
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "echo"
+    },
+    {
+      "description": "Search documents",
+      "input_schema": {
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "search"
+    },
+    {
+      "description": "Summarize a document",
+      "input_schema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "summarize"
+    }
+  ]
+}
