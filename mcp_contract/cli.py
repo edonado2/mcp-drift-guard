@@ -92,6 +92,12 @@ def _snapshot(command: tuple[str, ...]) -> Contract:
     show_default=True,
 )
 @click.option("--output", type=click.Path(path_type=Path), default=None, help="Write summary to a file.")
+@click.option(
+    "--sarif-output",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="Write SARIF results from this same snapshot to a file.",
+)
 @click.option("--warn-only", is_flag=True, help="Exit zero even for breaking changes.")
 @click.argument("command", nargs=-1, required=True)
 def check(
@@ -99,6 +105,7 @@ def check(
     save_dir: Path,
     format_: str,
     output: Path | None,
+    sarif_output: Path | None,
     warn_only: bool,
     command: tuple[str, ...],
 ) -> None:
@@ -106,6 +113,13 @@ def check(
     baseline_contract = _load_contract(baseline, "baseline")
     result = diff_contracts(baseline_contract, _snapshot(command))
     write_artifact(result, command, save_dir)
+    if sarif_output is not None:
+        from mcp_contract.report import render_sarif
+
+        sarif_output.parent.mkdir(parents=True, exist_ok=True)
+        sarif_output.write_text(
+            json.dumps(render_sarif(result), indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
     _emit(result, format_, output)
     if result.exit_code and not warn_only:
         raise SystemExit(1)

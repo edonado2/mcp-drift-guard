@@ -190,3 +190,44 @@ def test_report_command_writes_html(tmp_path):
     document = out.read_text()
     assert "<style" in document
     assert "tool removed" in document
+
+
+def test_check_writes_sarif_from_one_snapshot(tmp_path, monkeypatch):
+    baseline = _write(tmp_path / "baseline.json", _contract(tools=[_tool()]))
+    calls = []
+
+    def fake_snapshot(command):
+        calls.append(tuple(command))
+        return _contract(tools=[_tool(required=("query",))])
+
+    monkeypatch.setattr("mcp_contract.cli.snapshot_server", fake_snapshot)
+    summary = tmp_path / "summary.md"
+    sarif = tmp_path / "results.sarif"
+
+    outcome = CliRunner().invoke(
+        cli,
+        [
+            "check",
+            "--baseline",
+            str(baseline),
+            "--save-dir",
+            str(tmp_path / "diffs"),
+            "--format",
+            "markdown",
+            "--output",
+            str(summary),
+            "--sarif-output",
+            str(sarif),
+            "--",
+            "python",
+            "server.py",
+        ],
+    )
+
+    assert outcome.exit_code == 1, outcome.output
+    assert calls == [("python", "server.py")]
+    assert summary.exists()
+    document = json.loads(sarif.read_text())
+    assert document["version"] == "2.1.0"
+    results = document["runs"][0]["results"]
+    assert len([entry for entry in results if entry["level"] == "error"]) == 1
