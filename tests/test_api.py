@@ -6,8 +6,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from api.main import create_app
-from mcp_contract.artifact import write_artifact
-from mcp_contract.diff import ADDITIVE, Change, DiffResult
+from mcp_drift_guard.artifact import write_artifact
+from mcp_drift_guard.diff import ADDITIVE, Change, DiffResult
 
 
 def _artifact(root: Path, digest: str) -> dict:

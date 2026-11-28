@@ -14,10 +14,16 @@ def test_action_contract():
 
     assert "summary-path:" in text
     assert "sarif-path:" in text
-    assert text.count("uvx mcp-contract check") == 1
-    assert "--save-dir .mcp-contract/diffs" in text
+    assert text.count('uvx --from "$ACTION_PATH" mcp-drift-guard check \\') == 1
+    assert "ACTION_PATH: ${{ github.action_path }}" in text
+    assert "uses: astral-sh/setup-uv@v5" in text
+    assert "--baseline \"$BASELINE\"" in text
+    assert "--save-dir .mcp-drift-guard/diffs" in text
     assert "--format markdown" in text
-    assert "--sarif-output .mcp-contract/results.sarif" in text
+    assert "--sarif-output .mcp-drift-guard/results.sarif" in text
+    assert "default: .mcp-drift-guard/baseline.json" in text
+    assert "name: mcp-drift-guard" in text
+    assert "'<!-- mcp-drift-guard -->'" in text
     assert "steps.markdown" not in text
     assert "steps.sarif.outputs.exit_code" not in text
     gate_line = next(line for line in lines if "steps.check.outputs.exit_code" in line)

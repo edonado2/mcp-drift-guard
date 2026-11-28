@@ -14,8 +14,8 @@ from .models import Contract
 from .snapshot import SnapshotError, snapshot_server
 
 FORMATS = ("text", "markdown", "json", "sarif")
-DEFAULT_BASELINE = ".mcp-contract/baseline.json"
-DEFAULT_DIFFS = ".mcp-contract/diffs"
+DEFAULT_BASELINE = ".mcp-drift-guard/baseline.json"
+DEFAULT_DIFFS = ".mcp-drift-guard/diffs"
 
 
 class InvalidInput(click.ClickException):
@@ -49,7 +49,7 @@ def _emit(result: DiffResult, format_: str, output: Path | None) -> None:
             lines.append("no changes")
         rendered = "\n".join(lines)
     else:
-        from mcp_contract.report import render_markdown, render_sarif
+        from mcp_drift_guard.report import render_markdown, render_sarif
 
         if format_ == "markdown":
             rendered = render_markdown(result)
@@ -114,7 +114,7 @@ def check(
     result = diff_contracts(baseline_contract, _snapshot(command))
     write_artifact(result, command, save_dir)
     if sarif_output is not None:
-        from mcp_contract.report import render_sarif
+        from mcp_drift_guard.report import render_sarif
 
         sarif_output.parent.mkdir(parents=True, exist_ok=True)
         sarif_output.write_text(
@@ -156,7 +156,7 @@ def snapshot(out: Path, command: tuple[str, ...]) -> None:
 @cli.command()
 def demo() -> None:
     """Diff the bundled example contracts; no server or key is needed."""
-    from mcp_contract.report import render_markdown
+    from mcp_drift_guard.report import render_markdown
 
     click.echo(render_markdown(demo_diff()))
 
@@ -172,7 +172,7 @@ def demo() -> None:
 @click.option("--out", type=click.Path(path_type=Path), required=True, help="HTML file to write.")
 def report(diffs: Path, out: Path) -> None:
     """Build a self-contained HTML report from stored artifacts."""
-    from mcp_contract.report import render_html
+    from mcp_drift_guard.report import render_html
 
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_html(read_artifacts(diffs)), encoding="utf-8")

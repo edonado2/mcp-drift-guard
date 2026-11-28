@@ -4,11 +4,11 @@ import json
 
 from click.testing import CliRunner
 
-from mcp_contract import Contract, ToolRecord, build_digest
-from mcp_contract.artifact import read_artifacts, write_artifact
-from mcp_contract.cli import cli
-from mcp_contract.diff import Change, DiffResult
-from mcp_contract.models import SCHEMA_VERSION
+from mcp_drift_guard import Contract, ToolRecord, build_digest
+from mcp_drift_guard.artifact import read_artifacts, write_artifact
+from mcp_drift_guard.cli import cli
+from mcp_drift_guard.diff import Change, DiffResult
+from mcp_drift_guard.models import SCHEMA_VERSION
 
 
 def _contract(*, tools, command=("python", "server.py")):
@@ -45,7 +45,7 @@ def test_check_writes_artifact_and_prints_markdown(tmp_path, monkeypatch):
         calls.append(tuple(command))
         return candidate
 
-    monkeypatch.setattr("mcp_contract.cli.snapshot_server", fake_snapshot)
+    monkeypatch.setattr("mcp_drift_guard.cli.snapshot_server", fake_snapshot)
     result = CliRunner().invoke(
         cli,
         [
@@ -72,7 +72,7 @@ def test_check_writes_artifact_and_prints_markdown(tmp_path, monkeypatch):
 def test_check_warn_only_exits_zero(tmp_path, monkeypatch):
     baseline = _write(tmp_path / "baseline.json", _contract(tools=[_tool()]))
     monkeypatch.setattr(
-        "mcp_contract.cli.snapshot_server",
+        "mcp_drift_guard.cli.snapshot_server",
         lambda command: _contract(tools=[_tool(required=("query",))]),
     )
 
@@ -96,7 +96,7 @@ def test_check_warn_only_exits_zero(tmp_path, monkeypatch):
 
 
 def test_invalid_baseline_exits_two(tmp_path, monkeypatch):
-    monkeypatch.setattr("mcp_contract.cli.snapshot_server", lambda command: None)
+    monkeypatch.setattr("mcp_drift_guard.cli.snapshot_server", lambda command: None)
     bad_value = tmp_path / "missing-fields.json"
     bad_value.write_text('{"schema_version": 1}')
     bad_type = tmp_path / "bad-type.json"
@@ -165,7 +165,7 @@ def test_snapshot_writes_contract(tmp_path, monkeypatch):
         calls.append(tuple(command))
         return contract
 
-    monkeypatch.setattr("mcp_contract.cli.snapshot_server", fake_snapshot)
+    monkeypatch.setattr("mcp_drift_guard.cli.snapshot_server", fake_snapshot)
     out = tmp_path / "nested" / "baseline.json"
 
     result = CliRunner().invoke(cli, ["snapshot", "--out", str(out), "--", "python", "server.py"])
@@ -200,7 +200,7 @@ def test_check_writes_sarif_from_one_snapshot(tmp_path, monkeypatch):
         calls.append(tuple(command))
         return _contract(tools=[_tool(required=("query",))])
 
-    monkeypatch.setattr("mcp_contract.cli.snapshot_server", fake_snapshot)
+    monkeypatch.setattr("mcp_drift_guard.cli.snapshot_server", fake_snapshot)
     summary = tmp_path / "summary.md"
     sarif = tmp_path / "results.sarif"
 

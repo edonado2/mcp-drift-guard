@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from mcp_contract import build_digest
-from mcp_contract.snapshot import SnapshotError, snapshot_server
+from mcp_drift_guard import build_digest
+from mcp_drift_guard.snapshot import SnapshotError, snapshot_server
 
 FAKE_SERVER = str(Path(__file__).with_name("fake_server.py"))
 

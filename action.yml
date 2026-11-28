@@ -1,4 +1,4 @@
-name: MCP Contract check
+name: MCP drift guard check
 description: Gate CI on breaking MCP tool-contract changes and report them in a PR.
 author: edonado2
 
@@ -6,7 +6,7 @@ author: edonado2
 # fork PRs usually lack that permission, so the comment step fails there.
 # No token is needed to run the CLI locally. Baselines are never accepted
 # automatically: regenerate one explicitly with
-#   uvx mcp-contract snapshot --out .mcp-contract/baseline.json -- <command>
+#   uv run mcp-drift-guard snapshot --out .mcp-drift-guard/baseline.json -- <command>
 #
 # SARIF uploading is optional: this action does not upload to code scanning.
 # The file is emitted as a job artifact so consumer repos do not need
@@ -21,7 +21,7 @@ inputs:
   baseline:
     description: Baseline contract JSON to compare against.
     required: false
-    default: .mcp-contract/baseline.json
+    default: .mcp-drift-guard/baseline.json
   command:
     description: MCP server command and arguments to snapshot, e.g. "python server.py".
     required: true
@@ -44,13 +44,17 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v5
+
     - name: Resolve paths
       id: paths
       shell: bash
       run: |
-        echo "summary-path=.mcp-contract/summary.md" >> "$GITHUB_OUTPUT"
-        echo "sarif-path=.mcp-contract/results.sarif" >> "$GITHUB_OUTPUT"
+        echo "summary-path=.mcp-drift-guard/summary.md" >> "$GITHUB_OUTPUT"
+        echo "sarif-path=.mcp-drift-guard/results.sarif" >> "$GITHUB_OUTPUT"
 
+    # Install from the Action checkout so the check works before a PyPI release.
     - name: Check contract
       id: check
       shell: bash
@@ -58,15 +62,16 @@ runs:
       env:
         BASELINE: ${{ inputs.baseline }}
         COMMAND: ${{ inputs.command }}
+        ACTION_PATH: ${{ github.action_path }}
       run: |
         read -r -a command <<< "$COMMAND"
         set +e
-        uvx mcp-contract check \
+        uvx --from "$ACTION_PATH" mcp-drift-guard check \
           --baseline "$BASELINE" \
-          --save-dir .mcp-contract/diffs \
+          --save-dir .mcp-drift-guard/diffs \
           --format markdown \
-          --output .mcp-contract/summary.md \
-          --sarif-output .mcp-contract/results.sarif \
+          --output .mcp-drift-guard/summary.md \
+          --sarif-output .mcp-drift-guard/results.sarif \
           ${{ inputs.warn-only == 'true' && '--warn-only' || '' }} \
           -- "${command[@]}"
         code=$?
@@ -77,18 +82,18 @@ runs:
       if: always()
       shell: bash
       run: |
-        if [ -f .mcp-contract/summary.md ]; then
-          cat .mcp-contract/summary.md >> "$GITHUB_STEP_SUMMARY"
+        if [ -f .mcp-drift-guard/summary.md ]; then
+          cat .mcp-drift-guard/summary.md >> "$GITHUB_STEP_SUMMARY"
         fi
 
     - name: Upload SARIF as artifact
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: mcp-contract
+        name: mcp-drift-guard
         path: |
-          .mcp-contract/results.sarif
-          .mcp-contract/diffs/
+          .mcp-drift-guard/results.sarif
+          .mcp-drift-guard/diffs/
         if-no-files-found: warn
 
     - name: Comment on pull request
@@ -98,9 +103,9 @@ runs:
         github-token: ${{ inputs.token || github.token }}
         script: |
           const fs = require('fs');
-          const file = '.mcp-contract/summary.md';
+          const file = '.mcp-drift-guard/summary.md';
           if (!fs.existsSync(file)) return;
-          const marker = '<!-- mcp-contract -->';
+          const marker = '<!-- mcp-drift-guard -->';
           const body = `${marker}\n${fs.readFileSync(file, 'utf8')}`;
           const comments = await github.paginate(github.rest.issues.listComments, {
             ...context.repo,

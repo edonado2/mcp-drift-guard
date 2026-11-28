@@ -1,6 +1,6 @@
 import pytest
 
-from mcp_contract import Contract, ToolRecord, build_digest
+from mcp_drift_guard import Contract, ToolRecord, build_digest
 
 
 def test_digest_is_stable_across_key_order():

@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from mcp_contract import Contract, ToolRecord, build_digest
-from mcp_contract.diff import diff_contracts
+from mcp_drift_guard import Contract, ToolRecord, build_digest
+from mcp_drift_guard.diff import diff_contracts
 
 
 def _tool(schema: dict, description: str | None = None, name: str = "echo") -> ToolRecord:

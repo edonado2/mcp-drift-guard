@@ -3,9 +3,9 @@
 import json
 from html import escape
 
-from mcp_contract.artifact import write_artifact
-from mcp_contract.diff import ADDITIVE, BREAKING, Change, DiffResult
-from mcp_contract.report import render_html, render_markdown, render_sarif
+from mcp_drift_guard.artifact import write_artifact
+from mcp_drift_guard.diff import ADDITIVE, BREAKING, Change, DiffResult
+from mcp_drift_guard.report import render_html, render_markdown, render_sarif
 
 
 def _result() -> DiffResult:

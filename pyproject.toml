@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mcp-contract"
+name = "mcp-drift-guard"
 version = "0.1.0"
-description = "Snapshot and diff MCP tool contracts"
+description = "Guard MCP tool contracts against drift in CI"
 requires-python = ">=3.11"
 dependencies = [
     "mcp>=2.3,<3",
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-mcp-contract = "mcp_contract.cli:cli"
+mcp-drift-guard = "mcp_drift_guard.cli:cli"
 
 [project.optional-dependencies]
 dev = [
@@ -25,7 +25,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["mcp_contract*", "examples*"]
+include = ["mcp_drift_guard*", "examples*"]
 
 [tool.setuptools.package-data]
 examples = ["*.json"]

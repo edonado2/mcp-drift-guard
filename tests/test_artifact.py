@@ -3,8 +3,8 @@
 import json
 from dataclasses import asdict
 
-from mcp_contract.artifact import load_artifact, read_artifacts, write_artifact
-from mcp_contract.diff import Change, DiffResult
+from mcp_drift_guard.artifact import load_artifact, read_artifacts, write_artifact
+from mcp_drift_guard.diff import Change, DiffResult
 
 
 def _result() -> DiffResult:

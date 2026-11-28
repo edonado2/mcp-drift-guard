@@ -40,7 +40,7 @@ def render_sarif(result: DiffResult) -> dict:
             {
                 "tool": {
                     "driver": {
-                        "name": "mcp-contract",
+                        "name": "mcp-drift-guard",
                         "rules": [
                             {"id": kind, "name": kind, "shortDescription": {"text": kind}}
                             for kind in kinds

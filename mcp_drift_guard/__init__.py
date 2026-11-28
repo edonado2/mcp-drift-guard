@@ -1,4 +1,4 @@
-"""Public API for mcp-contract."""
+"""Public API for mcp-drift-guard."""
 
 from .models import Contract, ToolRecord, build_digest, canonical_tools
 

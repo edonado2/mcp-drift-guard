@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
-from mcp_contract.artifact import read_artifacts
+from mcp_drift_guard.artifact import read_artifacts
 
 WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
 

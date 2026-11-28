@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 .venv/bin/pytest -q
 .venv/bin/ruff check .
 npm --prefix web run build
-.venv/bin/mcp-contract demo
+.venv/bin/mcp-drift-guard demo
 test -f graphify-out/graph.json
 
 echo "verify: PASS"

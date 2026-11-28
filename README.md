@@ -1,6 +1,10 @@
-# mcp-contract
+# mcp-drift-guard
 
-I built mcp-contract to snapshot a stdio MCP server's tool contract, compare it with a saved baseline, and keep the result as an artifact for CI and review. A contract records tool names, descriptions, and input schemas. Breaking changes fail the check; additive changes are reported without failing it.
+I built mcp-drift-guard to snapshot a stdio MCP server's tool contract, compare it with a saved baseline, and keep the result as an artifact for CI and review. A contract records tool names, descriptions, and input schemas. Breaking changes fail the check; additive changes are reported without failing it.
+
+## Scope
+
+The tool snapshots advertised tool definitions from stdio MCP servers. It does not test prompts, resources, output payloads, or runtime behavior. The CI gate and the diff viewer are the point.
 
 ## Quick start
 
@@ -8,7 +12,7 @@ From a checkout:
 
 ```sh
 uv sync --extra dev
-uv run mcp-contract demo
+uv run mcp-drift-guard demo
 ```
 
 The demo diffs two bundled contract files, so it needs no server, token, or network access.
@@ -16,10 +20,10 @@ The demo diffs two bundled contract files, so it needs no server, token, or netw
 After the repo is pushed, I can run the same demo without a checkout:
 
 ```sh
-uvx --from git+https://github.com/edonado2/mcp-contract mcp-contract demo
+uvx --from git+https://github.com/edonado2/mcp-drift-guard mcp-drift-guard demo
 ```
 
-I have not published this package to PyPI as part of this work. Plain `uvx mcp-contract demo` will work only after a PyPI release, and there is no publish step in this repository yet.
+I have not published this package to PyPI as part of this work. Plain `uvx mcp-drift-guard demo` will work only after a PyPI release, and there is no publish step in this repository yet.
 
 ## CLI examples
 
@@ -28,32 +32,32 @@ I run these from a checkout with `uv run`. Replace `python server.py` with the c
 Snapshot a baseline:
 
 ```sh
-uv run mcp-contract snapshot --out .mcp-contract/baseline.json -- python server.py
+uv run mcp-drift-guard snapshot --out .mcp-drift-guard/baseline.json -- python server.py
 ```
 
 Diff two saved contracts:
 
 ```sh
-uv run mcp-contract diff examples/baseline.json examples/candidate.json --format markdown
+uv run mcp-drift-guard diff examples/baseline.json examples/candidate.json --format markdown
 ```
 
 Check a live server against the baseline and store one diff artifact:
 
 ```sh
-uv run mcp-contract check \
-  --baseline .mcp-contract/baseline.json \
-  --save-dir .mcp-contract/diffs \
+uv run mcp-drift-guard check \
+  --baseline .mcp-drift-guard/baseline.json \
+  --save-dir .mcp-drift-guard/diffs \
   --format markdown \
-  --output .mcp-contract/summary.md \
+  --output .mcp-drift-guard/summary.md \
   -- python server.py
 ```
 
-`check` exits 1 when it finds a breaking change. I add `--warn-only` when I want the report without failing the job, and `--sarif-output .mcp-contract/results.sarif` when I want SARIF from the same snapshot. I regenerate a baseline explicitly with `snapshot`; I never accept a new baseline automatically.
+`check` exits 1 when it finds a breaking change. I add `--warn-only` when I want the report without failing the job, and `--sarif-output .mcp-drift-guard/results.sarif` when I want SARIF from the same snapshot. I regenerate a baseline explicitly with `snapshot`; I never accept a new baseline automatically.
 
 Build a self-contained HTML report from stored artifacts:
 
 ```sh
-uv run mcp-contract report --diffs .mcp-contract/diffs --out .mcp-contract/report.html
+uv run mcp-drift-guard report --diffs .mcp-drift-guard/diffs --out .mcp-drift-guard/report.html
 ```
 
 ## GitHub Action
@@ -66,21 +70,21 @@ permissions:
   pull-requests: write
 
 jobs:
-  mcp-contract:
+  mcp-drift-guard:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: edonado2/mcp-contract@main
+      - uses: edonado2/mcp-drift-guard@main
         with:
           command: python server.py
-          baseline: .mcp-contract/baseline.json
+          baseline: .mcp-drift-guard/baseline.json
 ```
 
-`command` is the only required input. `baseline`, `token`, and `warn-only` are optional. The comment step needs `pull-requests: write`; fork PRs usually do not have that permission, so the comment step fails there even when the check succeeds. I emit SARIF as a job artifact instead of uploading it, so a repo that wants code-scanning findings adds its own upload step with `security-events: write`. The Action itself runs `uvx mcp-contract check`, so it needs a published package or a changed install source before consumer runs will work.
+`command` is the only required input. `baseline`, `token`, and `warn-only` are optional. The comment step needs `pull-requests: write`; fork PRs usually do not have that permission, so the comment step fails there even when the check succeeds. I emit SARIF as a job artifact instead of uploading it, so a repo that wants code-scanning findings adds its own upload step with `security-events: write`. The Action installs the CLI from its own checkout with `uvx --from "$ACTION_PATH" mcp-drift-guard check`, so consumer runs do not need a PyPI release.
 
 ## Viewer from a checkout
 
-The API in `api/main.py` is a factory, not a module-level `app`. `uvicorn api.main:app` has no app to load until I pass the artifact root into `create_app`. To serve the artifacts from `.mcp-contract/diffs`:
+The API in `api/main.py` is a factory, not a module-level `app`. `uvicorn api.main:app` has no app to load until I pass the artifact root into `create_app`. To serve the artifacts from `.mcp-drift-guard/diffs`:
 
 ```sh
 npm --prefix web install
@@ -92,7 +96,7 @@ import uvicorn
 
 from api.main import create_app
 
-uvicorn.run(create_app(Path(".mcp-contract/diffs")))
+uvicorn.run(create_app(Path(".mcp-drift-guard/diffs")))
 PY
 ```
 
@@ -100,7 +104,7 @@ PY
 
 ## What I built and what was hard
 
-I kept change classification in `mcp_contract/diff.py` because the CLI, the Action, and the reports all need the same answer. The hard part was JSON Schema. A narrower enum, a new required parameter, a removed tool, or a removed property is breaking. A widened enum, a removed requirement, a new property, or a changed description is additive. Patterns, formats, and `anyOf` are ambiguous rather than guessed at, and only breaking changes set the exit code to 1.
+I kept change classification in `mcp_drift_guard/diff.py` because the CLI, the Action, and the reports all need the same answer. The hard part was JSON Schema. A narrower enum, a new required parameter, a removed tool, or a removed property is breaking. A widened enum, a removed requirement, a new property, or a changed description is additive. Patterns, formats, and `anyOf` are ambiguous rather than guessed at, and only breaking changes set the exit code to 1.
 
 The viewer stays read-only. `api/main.py` takes the artifact root through `create_app` instead of reading a global setting, and it skips malformed JSON files so one bad artifact cannot hide the others. In `web/src/App.tsx` I validate the response before rendering it, and the React app reads `/api/diffs` only. There is no write path in the viewer.
 
